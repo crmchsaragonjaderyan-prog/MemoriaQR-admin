@@ -88,6 +88,27 @@ export default function AdminLayout() {
             href: null,
           }}
         />
+        <Tabs.Screen
+          name="registration-requests"
+          options={{
+            title: 'Registration Requests',
+            href: null,
+          }}
+        />
+        <Tabs.Screen
+          name="access-requests"
+          options={{
+            title: 'Access Requests',
+            href: null,
+          }}
+        />
+        <Tabs.Screen
+          name="notifications"
+          options={{
+            title: 'Notifications',
+            href: null,
+          }}
+        />
       </Tabs>
     </RoleGuard>
   );

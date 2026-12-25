@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Platform,
+  Modal,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -31,6 +31,8 @@ export default function AdminRecordsScreen() {
   const [records, setRecords] = useState<DeceasedRecord[]>([]);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<MemorialPrivacy | 'all'>('all');
+  const [deleteTarget, setDeleteTarget] = useState<DeceasedRecord | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -47,36 +49,21 @@ export default function AdminRecordsScreen() {
     }, [load])
   );
 
-  const performDelete = async (record: DeceasedRecord) => {
-    const res = await deleteDeceasedRecord(record.id);
+  const performDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    const res = await deleteDeceasedRecord(deleteTarget.id);
+    setDeleting(false);
+    setDeleteTarget(null);
     if (res.error) {
-      if (Platform.OS === 'web') {
-        window.alert(`Error: ${res.error}`);
-      } else {
-        Alert.alert('Error', res.error);
-      }
+      Alert.alert('Delete Failed', res.error);
       return;
     }
     load();
   };
 
   const handleDelete = (record: DeceasedRecord) => {
-    const message = `Permanently remove ${record.full_name}'s record along with its gallery, timeline, tributes, and candles?`;
-    if (Platform.OS === 'web') {
-      if (window.confirm(`Delete Memorial Record\n\n${message}`)) {
-        performDelete(record);
-      }
-      return;
-    }
-
-    Alert.alert('Delete Memorial Record', message, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => performDelete(record),
-      },
-    ]);
+    setDeleteTarget(record);
   };
 
   return (
@@ -181,6 +168,71 @@ export default function AdminRecordsScreen() {
           </View>
         ))
       )}
+
+      <Modal
+        visible={Boolean(deleteTarget)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!deleting) setDeleteTarget(null);
+        }}>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: MemoriaColors.overlay,
+            justifyContent: 'center',
+            padding: 24,
+          }}>
+          <View
+            style={[
+              {
+                backgroundColor: MemoriaColors.white,
+                borderRadius: MemoriaRadius.lg,
+                padding: 20,
+                borderWidth: 1,
+                borderColor: MemoriaColors.border,
+              },
+              MemoriaShadow.card,
+            ]}>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: MemoriaColors.danger, marginBottom: 8 }}>
+              Delete Memorial Record
+            </Text>
+            <Text style={{ fontSize: 13.5, color: MemoriaColors.textSecondary, lineHeight: 20, marginBottom: 18 }}>
+              Permanently remove {deleteTarget?.full_name}&apos;s record along with its gallery,
+              timeline, tributes, and candles?
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity
+                disabled={deleting}
+                onPress={() => setDeleteTarget(null)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 12,
+                  borderRadius: MemoriaRadius.md,
+                  borderWidth: 1,
+                  borderColor: MemoriaColors.border,
+                  alignItems: 'center',
+                }}>
+                <Text style={{ fontWeight: '700', color: MemoriaColors.text }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                disabled={deleting}
+                onPress={performDelete}
+                style={{
+                  flex: 1,
+                  paddingVertical: 12,
+                  borderRadius: MemoriaRadius.md,
+                  backgroundColor: MemoriaColors.danger,
+                  alignItems: 'center',
+                }}>
+                <Text style={{ fontWeight: '700', color: MemoriaColors.white }}>
+                  {deleting ? 'Deleting...' : 'Delete'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
   );
 }

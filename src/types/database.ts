@@ -135,3 +135,79 @@ export interface FullMemorialBundle {
 /** Explicit column list so pin_hash is never requested from PostgREST */
 export const DECEASED_COLUMNS =
   'id, cemetery_id, full_name, birth_date, death_date, biography, family_information, profile_photo, privacy, plot_location, qr_token, created_by, created_at, updated_at';
+
+export type RegistrationRequestStatus =
+  | 'pending'
+  | 'under_review'
+  | 'needs_correction'
+  | 'approved'
+  | 'rejected';
+
+export interface DeceasedRegistrationRequest {
+  id: string;
+  user_id: string;
+  full_name: string;
+  birth_date: string | null;
+  death_date: string | null;
+  gender: string | null;
+  cemetery_name: string;
+  plot_location: string | null;
+  relationship: string;
+  contact_info: string;
+  biography: string | null;
+  profile_photo: string | null;
+  profile_photo_signed_url?: string | null;
+  status: RegistrationRequestStatus;
+  admin_feedback: string | null;
+  requested_corrections: string | null;
+  approved_deceased_id: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  submitter_name?: string;
+  submitter_email?: string | null;
+}
+
+export interface RegistrationRequestMedia {
+  id: string;
+  request_id: string;
+  user_id: string;
+  media_type: 'photo' | 'video' | 'document';
+  file_url: string;
+  signed_url?: string | null;
+  caption: string | null;
+  mime_type: string | null;
+  file_size: number | null;
+  created_at: string;
+}
+
+export type AccessRequestStatus = 'pending' | 'approved' | 'rejected';
+
+export interface MemorialAccessRequest {
+  id: string;
+  deceased_id: string;
+  user_id: string;
+  relationship: string;
+  message: string | null;
+  status: AccessRequestStatus;
+  admin_feedback: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
+  deceased_name?: string;
+  requester_name?: string;
+  requester_email?: string | null;
+}
+
+export interface AdminNotification {
+  id: string;
+  user_id: string;
+  title: string;
+  body: string;
+  type: string;
+  related_id: string | null;
+  is_read: boolean;
+  created_at: string;
+}

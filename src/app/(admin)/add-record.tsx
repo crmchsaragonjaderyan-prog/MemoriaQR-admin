@@ -21,7 +21,7 @@ import {
   getDeceasedById,
   updateDeceasedRecord,
 } from '@/services/memorialService';
-import { pickMediaAsset, uploadMemorialMedia, uploadProfilePhoto } from '@/services/mediaService';
+import { pickMediaAsset, uploadProfilePhoto } from '@/services/mediaService';
 import { checkDuplicateDeceasedOrGrave } from '@/services/adminService';
 import { isValidIsoDate } from '@/utils/dates';
 import { FormInput } from '@/components/FormInput';
@@ -63,7 +63,6 @@ export default function AddEditRecordScreen() {
   const [pickedPhoto, setPickedPhoto] =
     useState<Awaited<ReturnType<typeof pickMediaAsset>>['asset']>(null);
   const [existingPhotoPath, setExistingPhotoPath] = useState<string | null>(null);
-  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -120,28 +119,6 @@ export default function AddEditRecordScreen() {
       setPickedPhoto(res.asset);
       setPhotoPreview(res.asset.uri);
     }
-  };
-
-  const handleUploadGalleryMedia = async () => {
-    if (!editId || !user?.id) return;
-    const res = await pickMediaAsset('both');
-    if (res.error) {
-      Alert.alert('Media Error', res.error);
-      return;
-    }
-    if (!res.asset) return;
-
-    setUploadingMedia(true);
-    const uploaded = await uploadMemorialMedia(editId, res.asset, '', user.id, {
-      status: 'approved',
-    });
-    setUploadingMedia(false);
-
-    if (uploaded.error) {
-      Alert.alert('Upload Failed', uploaded.error);
-      return;
-    }
-    Alert.alert('Uploaded', 'Photo or video has been added to the memorial gallery.');
   };
 
   const handleSave = async () => {
@@ -366,17 +343,6 @@ export default function AddEditRecordScreen() {
             loading={saving}
             onPress={handleSave}
           />
-
-          {editId ? (
-            <PrimaryButton
-              label="Upload Memorial Photo / Video"
-              icon="images-outline"
-              variant="gold"
-              loading={uploadingMedia}
-              onPress={handleUploadGalleryMedia}
-              style={{ marginTop: 10 }}
-            />
-          ) : null}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

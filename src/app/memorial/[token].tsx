@@ -509,20 +509,6 @@ export default function DigitalMemorialScreen() {
 
           <View style={styles.rowHeader}>
             <Text style={styles.sectionTitle}>Life Story Timeline</Text>
-            {canEditContent ? (
-              <PrimaryButton
-                label="Add Milestone"
-                icon="add"
-                compact
-                onPress={() => {
-                  setEditingEventId(null);
-                  setEventTitle('');
-                  setEventDate('');
-                  setEventDesc('');
-                  setEventModalOpen(true);
-                }}
-              />
-            ) : null}
           </View>
 
           {life_events.length === 0 ? (
@@ -576,7 +562,7 @@ export default function DigitalMemorialScreen() {
         <MediaGallery
           deceasedId={memorial.id}
           items={media}
-          canUpload={canEditContent}
+          canUpload={false}
           currentUserId={user?.id ?? null}
           isAdmin={role === 'admin'}
           isOwner={Boolean(user?.id && memorial.created_by === user.id)}
@@ -587,33 +573,6 @@ export default function DigitalMemorialScreen() {
       {/* TRIBUTES TAB */}
       {activeTab === 'tributes' ? (
         <View style={styles.sectionGap}>
-          <View style={[styles.card, MemoriaShadow.subtle]}>
-            <Text style={styles.sectionTitle}>Leave a Tribute</Text>
-            <FormInput
-              label="Your Name"
-              placeholder="Enter your name"
-              value={tributeAuthor}
-              onChangeText={setTributeAuthorDraft}
-              maxLength={120}
-              required
-            />
-            <FormInput
-              label="Message"
-              placeholder="Share a memory, prayer, or comforting message..."
-              value={tributeMessage}
-              onChangeText={setTributeMessage}
-              multiline
-              maxLength={2000}
-              required
-            />
-            <PrimaryButton
-              label="Post Tribute"
-              icon="send-outline"
-              loading={postingTribute}
-              onPress={handleAddTribute}
-            />
-          </View>
-
           {tributes.length === 0 ? (
             <EmptyState
               icon="chatbubbles-outline"
@@ -652,22 +611,6 @@ export default function DigitalMemorialScreen() {
             <Text style={styles.candleCountLabel}>
               Virtual Candle{candle_count === 1 ? '' : 's'} Lit
             </Text>
-            <View style={{ width: '100%', marginTop: 14 }}>
-              <FormInput
-                label="Your Name (optional)"
-                placeholder="Anonymous Visitor"
-                value={candleVisitor}
-                onChangeText={setCandleVisitorDraft}
-                maxLength={120}
-              />
-              <PrimaryButton
-                label="Light a Virtual Candle"
-                icon="flame-outline"
-                variant="gold"
-                loading={lightingCandle}
-                onPress={handleLightCandle}
-              />
-            </View>
           </View>
 
           {candles.length > 0 ? (

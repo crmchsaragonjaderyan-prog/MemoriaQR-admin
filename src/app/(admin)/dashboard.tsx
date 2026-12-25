@@ -122,9 +122,12 @@ export default function AdminDashboardScreen() {
           <View style={styles.quickGrid}>
             {[
               { label: 'Register Record', icon: 'person-add-outline', route: '/(admin)/add-record' },
+              { label: 'Reg. Requests', icon: 'document-text-outline', route: '/(admin)/registration-requests' },
+              { label: 'Access Requests', icon: 'key-outline', route: '/(admin)/access-requests' },
               { label: 'Generate QR', icon: 'qr-code-outline', route: '/(admin)/generate-qr' },
               { label: 'Family Access', icon: 'people-outline', route: '/(admin)/family-access' },
               { label: 'Contributions', icon: 'images-outline', route: '/(admin)/contributions' },
+              { label: 'Notifications', icon: 'notifications-outline', route: '/(admin)/notifications' },
               { label: 'Reports & CSV', icon: 'stats-chart-outline', route: '/(admin)/reports' },
             ].map((item) => (
               <TouchableOpacity

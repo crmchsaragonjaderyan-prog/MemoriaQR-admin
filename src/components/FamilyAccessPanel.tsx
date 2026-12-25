@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Modal,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -26,6 +27,8 @@ interface FamilyAccessPanelProps {
 export function FamilyAccessPanel({ deceasedId, memorialName }: FamilyAccessPanelProps) {
   const [members, setMembers] = useState<FamilyAccessMember[]>([]);
   const [loading, setLoading] = useState(true);
+  const [revokeTarget, setRevokeTarget] = useState<FamilyAccessMember | null>(null);
+  const [revoking, setRevoking] = useState(false);
   const [email, setEmail] = useState('');
   const [relationship, setRelationship] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -79,23 +82,18 @@ export function FamilyAccessPanel({ deceasedId, memorialName }: FamilyAccessPane
     load();
   };
 
+  const performRevoke = async () => {
+    if (!revokeTarget) return;
+    setRevoking(true);
+    const res = await revokeFamilyAccess(revokeTarget.id);
+    setRevoking(false);
+    setRevokeTarget(null);
+    if (res.error) Alert.alert('Error', res.error);
+    else load();
+  };
+
   const handleRevoke = (member: FamilyAccessMember) => {
-    Alert.alert(
-      'Revoke Access',
-      `Remove ${member.full_name || member.email}'s access to ${memorialName}?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Revoke',
-          style: 'destructive',
-          onPress: async () => {
-            const res = await revokeFamilyAccess(member.id);
-            if (res.error) Alert.alert('Error', res.error);
-            else load();
-          },
-        },
-      ]
-    );
+    setRevokeTarget(member);
   };
 
   return (
@@ -158,6 +156,70 @@ export function FamilyAccessPanel({ deceasedId, memorialName }: FamilyAccessPane
           </View>
         ))
       )}
+
+      <Modal
+        visible={Boolean(revokeTarget)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!revoking) setRevokeTarget(null);
+        }}>
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: MemoriaColors.overlay,
+            justifyContent: 'center',
+            padding: 24,
+          }}>
+          <View
+            style={[
+              {
+                backgroundColor: MemoriaColors.white,
+                borderRadius: MemoriaRadius.lg,
+                padding: 20,
+                borderWidth: 1,
+                borderColor: MemoriaColors.border,
+              },
+              MemoriaShadow.card,
+            ]}>
+            <Text style={{ fontSize: 18, fontWeight: '800', color: MemoriaColors.danger, marginBottom: 8 }}>
+              Revoke Access
+            </Text>
+            <Text style={{ fontSize: 13.5, color: MemoriaColors.textSecondary, lineHeight: 20, marginBottom: 18 }}>
+              Remove {revokeTarget?.full_name || revokeTarget?.email}&apos;s access to {memorialName}?
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity
+                disabled={revoking}
+                onPress={() => setRevokeTarget(null)}
+                style={{
+                  flex: 1,
+                  paddingVertical: 12,
+                  borderRadius: MemoriaRadius.md,
+                  borderWidth: 1,
+                  borderColor: MemoriaColors.border,
+                  alignItems: 'center',
+                }}>
+                <Text style={{ fontWeight: '700', color: MemoriaColors.text }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                disabled={revoking}
+                onPress={performRevoke}
+                style={{
+                  flex: 1,
+                  paddingVertical: 12,
+                  borderRadius: MemoriaRadius.md,
+                  backgroundColor: MemoriaColors.danger,
+                  alignItems: 'center',
+                }}>
+                <Text style={{ fontWeight: '700', color: MemoriaColors.white }}>
+                  {revoking ? 'Revoking...' : 'Revoke'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }

@@ -90,7 +90,38 @@ export default function GenerateQrScreen() {
     });
   };
 
+  const getQrBase64 = (): Promise<string | null> => {
+    return new Promise((resolve) => {
+      if (!qrRef.current) {
+        resolve(null);
+        return;
+      }
+      qrRef.current.toDataURL((base64: string) => {
+        resolve(base64 || null);
+      });
+    });
+  };
+
   const handleSaveToGallery = async () => {
+    if (!selected) return;
+    if (Platform.OS === 'web') {
+      setExporting(true);
+      const base64 = await getQrBase64();
+      setExporting(false);
+      if (!base64) {
+        window.alert('Unable to generate QR PNG image.');
+        return;
+      }
+      const safeName = selected.full_name.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+      const link = document.createElement('a');
+      link.href = `data:image/png;base64,${base64}`;
+      link.download = `memoriaqr-${safeName}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+
     setExporting(true);
     try {
       const perm = await requestMediaPermission();
@@ -115,6 +146,26 @@ export default function GenerateQrScreen() {
   };
 
   const handleShareQr = async () => {
+    if (!selected) return;
+    if (Platform.OS === 'web') {
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        try {
+          await navigator.share({
+            title: `MemoriaQR - ${selected.full_name}`,
+            text: qrPayload,
+          });
+          return;
+        } catch {
+          // User cancelled or share failed; fall back to clipboard
+        }
+      }
+      if (typeof navigator !== 'undefined' && navigator.clipboard) {
+        await navigator.clipboard.writeText(qrPayload);
+        window.alert(`QR payload copied to clipboard:\n${qrPayload}`);
+      }
+      return;
+    }
+
     setExporting(true);
     try {
       const available = await Sharing.isAvailableAsync();
